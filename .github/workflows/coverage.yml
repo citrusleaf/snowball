@@ -28,8 +28,13 @@ jobs:
       STEMMING_DATA: 'snowball-data'
 
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - name: Checkout
-      uses: actions/checkout@v5
+      uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       with:
         show-progress: false
 
@@ -76,7 +81,7 @@ jobs:
           fi
         fi
     - name: Install CCache
-      uses: hendrikmuhs/ccache-action@v1.2.21
+      uses: hendrikmuhs/ccache-action@1bbbcda0748b3e340dee71a314fa68ffcbd6df79 # v1.2.21
       with:
         key: ${{ matrix.name }}
         variant: ${{ matrix.ccache || 'ccache' }}
