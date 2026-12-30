@@ -180,8 +180,13 @@ jobs:
       SNOWBALL_FLAGS: ${{ case(inputs.runtime-tests == true, '', '-Werror') }}
 
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - name: Checkout
-      uses: actions/checkout@v5
+      uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       with:
         show-progress: false
 
@@ -230,7 +235,7 @@ jobs:
         fi
     - name: Set up Visual Studio shell
       if: ${{ endsWith(matrix.CC, 'cl') }}
-      uses: egor-tensin/vs-shell@v2
+      uses: egor-tensin/vs-shell@3b829f5acc8082151a836f5a3a179f69336ae1f2 # v2.3.0
       with:
         arch: ${{ matrix.msvc_arch || 'x64' }}
     - name: Hook up runtime testing
@@ -238,7 +243,7 @@ jobs:
       run: |
         make setup_runtime_tests
     - name: Install CCache
-      uses: hendrikmuhs/ccache-action@v1.2.21
+      uses: hendrikmuhs/ccache-action@1bbbcda0748b3e340dee71a314fa68ffcbd6df79 # v1.2.21
       with:
         key: ${{ matrix.name }}
         variant: ${{ matrix.ccache || 'ccache' }}
@@ -255,23 +260,23 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y ${{ matrix.apt_packages }}
-    - uses: denoland/setup-deno@v2
+    - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
       if: ${{ startsWith(matrix.JSRUN, 'deno') }}
       with:
         deno-version: vx.x.x
     - name: Install Dart SDK
       if: matrix.dart_sdk
-      uses: dart-lang/setup-dart@v1.7.2
+      uses: dart-lang/setup-dart@65eb853c7ba17dde3be364c3d2858773e7144260 # v1.7.2
       with:
         sdk: ${{ matrix.dart_sdk }}
     - name: Install Zig
       if: matrix.ZIG
-      uses: mlugg/setup-zig@v2
+      uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
       with:
         version: 0.16.0
     - name: Install mingw64 packages
       if: matrix.mingw64_packages
-      uses: msys2/setup-msys2@v2
+      uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
       with:
         msystem: ucrt64
         install: base-devel ${{ matrix.mingw64_packages }}
@@ -301,7 +306,7 @@ jobs:
       if: matrix.CXX
       run: |
         $MAKE check_cxx CXX='${{ matrix.CXX }}'
-    - uses: actions/setup-python@v6
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
       with:
         python-version: ${{ matrix.PYTHON_VERSION }}
       if: matrix.PYTHON_VERSION
@@ -365,12 +370,17 @@ jobs:
     if: inputs.runtime-tests != true
     runs-on: ubuntu-latest
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         show-progress: false
     - name: Set up Python
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.15'
     - name: Install modules
@@ -396,12 +406,17 @@ jobs:
     permissions:
       id-token: write
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
         show-progress: false
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
       with:
         python-version: '3.14'
     - name: Install build module
@@ -410,4 +425,4 @@ jobs:
       run: make --output-sync --jobs=4 dist_libstemmer_python
     - name: Publish to PyPI
       if: success()
-      uses: pypa/gh-action-pypi-publish@release/v1
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
